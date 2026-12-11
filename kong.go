@@ -402,6 +402,7 @@ func (k *Kong) applyHookToDefaultFlags(ctx *Context, node *Node, name string) er
 	if node == nil {
 		return nil
 	}
+	selected := ctx.selectedValues()
 	return Visit(node, func(n Visitable, next Next) error {
 		node, ok := n.(*Node)
 		if !ok {
@@ -411,6 +412,9 @@ func (k *Kong) applyHookToDefaultFlags(ctx *Context, node *Node, name string) er
 		for _, flag := range node.Flags {
 			// Reset applies defaults and early resolver values to the target.
 			// Early values join the parse path only once the final source wins.
+			if !selected[flag.Value] {
+				continue
+			}
 			if ctx.values[flag.Value].IsValid() || !flag.Target.IsValid() {
 				continue
 			}

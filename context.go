@@ -450,13 +450,14 @@ func (c *Context) Reset() error {
 		if !ok {
 			return next(nil)
 		}
-		origin, err := value.reset()
-		if err != nil && !selected[value] {
-			// Defaults on commands outside the selected path must not fail this parse.
+		if !selected[value] && value.Tag != nil && value.Tag.Type != "" {
+			// Named type mappers on commands outside the selected path are reset
+			// to their zero value without evaluating defaults or envars.
 			value.Target.Set(reflect.Zero(value.Target.Type()))
-			origin = Origin{}
-			err = nil
+			c.setOrigin(value, Origin{})
+			return next(nil)
 		}
+		origin, err := value.reset()
 		c.setOrigin(value, origin)
 		if err != nil && (len(c.Kong.resolvers) != 0 || len(c.resolvers) != 0) {
 			// A resolver may supply a valid value after defaults are reset.
